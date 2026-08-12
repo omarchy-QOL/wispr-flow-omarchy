@@ -19,7 +19,7 @@
 }:
 let
   pname = "wispr-flow";
-  version = "1.5.1095";
+  version = "1.6.7";
 
   #============================================================================
   # Source: the user-supplied Wispr Flow Windows installer (a Squirrel .exe).
@@ -28,7 +28,7 @@ let
   # obtained yourself, mirroring `build.sh --exe`. Supply it either way:
   #
   #   * impure env var (the flake default):
-  #       WISPR_FLOW_EXE="/abs/path/Wispr Flow Setup-v1.5.619.exe" \
+  #       WISPR_FLOW_EXE="/abs/path/Wispr Flow Setup-v1.6.7.exe" \
   #         nix build .#wispr-flow-fhs --impure
   #
   #   * package override (overlay / non-flake callers):
