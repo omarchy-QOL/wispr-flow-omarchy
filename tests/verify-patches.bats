@@ -31,7 +31,7 @@ declare -gA MARKER_SAMPLES=(
 	[logline]='console.log("Running packaged Linux Helper service", { serviceScriptPath: p });'
 	[stagedpath]='const s = path.join(resourcesPath, "Release", "wispr-flow-linux-helper");'
 	[macgate]='if("darwin"!==process.platform)return!1;const q=z.app.getAppPath();'
-	[helperenv]='stdio:["pipe","pipe","pipe","pipe"],env:{/*WISPR_LINUX_HELPER_ENV*/...process.env,sentryDSN:x}'
+	[helperenv]='stdio:["pipe","pipe","pipe","pipe"],env:{/*WISPR_LINUX_HELPER_ENV*/...process.env,WISPR_LINUX_HELPER_PASTE_CHORD:"super+v",sentryDSN:x}'
 	[chrome]='e.classList.add(/*WISPR_LINUX_WIN32_CHROME*/"linux"===w.electron.platform.os?"win32":w.electron.platform.os);'
 	[windowframe]='"win32"===process.platform||"linux"===process.platform/*WISPR_LINUX_FRAMELESS*/&&Object.assign(t,{titleBarStyle:"hidden"});'
 	[treataswindows]='const x=((y?.platform?.isWindows??!1)||"linux"===y?.platform?.os)/*WISPR_LINUX_RENDERER_ISWIN*/;'

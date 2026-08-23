@@ -7,7 +7,7 @@
 # This is the post-repack safety net for the Linux patch suite:
 #   main bundle:
 #     * helper-resolver.sh     -> inserts the Linux helper-path override
-#     * helper-env.sh          -> spreads session env into the helper spawn
+#     * helper-env.sh          -> session env + Omarchy paste chord
 #     * mac-gates.sh           -> gates the macOS Applications-folder guard
 #     * linux-window-frame.sh  -> frameless hub/settings window on Linux
 #     * linux-deeplink.sh      -> cold/warm URL delivery + Shortcuts route
@@ -44,6 +44,7 @@ MARKERS=(
   "helper-resolver: Linux helper log line|F|Running packaged Linux Helper service"
   "helper-resolver: Linux helper staged path|F|wispr-flow-linux-helper"
   "helper-env: session env spread into helper spawn|F|WISPR_LINUX_HELPER_ENV"
+  "helper-env: Omarchy universal paste chord|F|WISPR_LINUX_HELPER_PASTE_CHORD"
   "mac-gates: darwin gate before getAppPath|P|if\\(\"darwin\"!==process\\.platform\\)return!1;const[ ]*[\\w\$]+=[\\w\$]+\\.app\\.getAppPath"
   "renderer-chrome: linux->win32 platform-class remap|F|WISPR_LINUX_WIN32_CHROME"
   "window-frame: linux frameless window branch|F|WISPR_LINUX_FRAMELESS"

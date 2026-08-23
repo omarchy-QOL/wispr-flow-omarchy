@@ -39,11 +39,10 @@
 # object -- both are preserved across minification because the stdio array and
 # the telemetry keys are string/property literals, not minified identifiers).
 # Insert a `...process.env,` spread at the FRONT of the env object so the
-# session env propagates, while the telemetry keys that follow still override
-# anything of the same name. On mac/win this only adds the (harmless) parent
-# env the helper already ignores, so the patch cannot regress those platforms.
+# session env propagates. The Omarchy build also selects its existing universal
+# paste shortcut; the telemetry keys that follow keep their normal precedence.
 #
-#   env:{...process.env,sentryDSN:...}   (marker comment carries the grep token)
+#   env:{...process.env,WISPR_LINUX_HELPER_PASTE_CHORD:"super+v",sentryDSN:...}
 #
 # stdio / fd-3 / exec-bit notes live in helper-resolver.sh PATCH NOTES.
 #===============================================================================
@@ -62,7 +61,8 @@ fi
 
 # --- Idempotency guard --------------------------------------------------------
 ENV_MARKER="WISPR_LINUX_HELPER_ENV"
-if grep -q "$ENV_MARKER" "$BUNDLE"; then
+PASTE_CHORD='WISPR_LINUX_HELPER_PASTE_CHORD:"super+v"'
+if grep -q "$ENV_MARKER" "$BUNDLE" && grep -q "$PASTE_CHORD" "$BUNDLE"; then
   echo "Already patched ($ENV_MARKER present in $BUNDLE) - nothing to do."
   exit 0
 fi
@@ -89,11 +89,14 @@ if n != 1:
     sys.exit(f"ERROR: expected exactly 1 helper-spawn env anchor, found {n}.")
 
 after = data[data.find(anchor) + len(anchor):]
+desired = f'/*{marker}*/...process.env,WISPR_LINUX_HELPER_PASTE_CHORD:"super+v",'
+if after.startswith(desired):
+    sys.exit(0)
 if after.startswith("...process.env") or after.startswith(f"/*{marker}*/"):
-    sys.exit(0)  # already spreads the parent env -- nothing to do
+    sys.exit("ERROR: helper environment is already patched without the Omarchy paste chord.")
 
 # Insert the marker comment + spread at the front of the env object literal.
-repl = anchor + f"/*{marker}*/...process.env,"
+repl = anchor + desired
 data = data.replace(anchor, repl, 1)
 
 with io.open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
@@ -102,7 +105,7 @@ print("Patched: spread process.env into the helper-spawn env object (1).")
 PY
 
 # --- Verify the result --------------------------------------------------------
-if ! grep -q "$ENV_MARKER" "$BUNDLE"; then
+if ! grep -q "$ENV_MARKER" "$BUNDLE" || ! grep -q "$PASTE_CHORD" "$BUNDLE"; then
   echo "ERROR: post-patch verification failed (marker not found)." >&2
   echo "       Restoring backup." >&2
   cp -p "$BUNDLE.orig" "$BUNDLE"
@@ -123,4 +126,4 @@ echo "OK: helper-spawn env now inherits the session environment in $BUNDLE"
 echo
 echo "Patched spawn now does (conceptually):"
 echo "  spawn(helper, { stdio:[...x4],"
-echo "    env:{ ...process.env, sentryDSN, environment, ... } });"
+echo "    env:{ ...process.env, WISPR_LINUX_HELPER_PASTE_CHORD:'super+v', ... } });"
