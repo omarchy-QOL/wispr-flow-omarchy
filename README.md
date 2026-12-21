@@ -1,3 +1,14 @@
+> [!IMPORTANT]
+> **Archived: Wispr Flow now ships official Linux releases.** Install the
+> official app instead of this unofficial port:
+>
+> ```bash
+> curl -fsSL https://dl.wisprflow.com/linux/install.sh | bash
+> ```
+>
+> See the [announcement](https://wisprflow.ai/post/flow-on-linux). This
+> repository is kept read-only for reference.
+
 # Wispr Flow Omarchy
 
 [![CI](https://github.com/omarchy-QOL/wispr-flow-omarchy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/omarchy-QOL/wispr-flow-omarchy/actions/workflows/ci.yml?query=branch%3Amain)
