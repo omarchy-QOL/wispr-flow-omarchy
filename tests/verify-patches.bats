@@ -41,6 +41,7 @@ declare -gA MARKER_SAMPLES=(
 	[omarchystatus]='const __wisprFlowOmarchyV15=!0;'
 	[omarchyvisibility]='process.__wisprFlowSetStatusEnabled(true);/*WISPR_FLOW_OMARCHY_BAR_VISIBILITY*/'
 	[omarchydrag]='const canDrag=true;/*WISPR_FLOW_OMARCHY_BAR_DRAG*/'
+	[earlysingleton]='/*WISPR_LINUX_EARLY_SINGLETON_V1*/try{var __wisprApp=require("electron").app;if(__wisprApp&&!__wisprApp.requestSingleInstanceLock()){__wisprApp.quit(),process.exit(0)}}catch(__wisprErr){}'
 )
 
 # Write a fixture app.asar-like file containing every marker, except the one
@@ -169,6 +170,14 @@ write_fixture() {
 @test "verify: exits 1 when the Shortcuts route marker is missing" {
 	local fixture
 	fixture="$(write_fixture deeplinkshortcuts)"
+	run "$VERIFY_SH" "$fixture"
+	[[ "$status" -eq 1 ]]
+	[[ "$output" == *'MISSING'* ]]
+}
+
+@test "verify: exits 1 when the early-singleton marker is missing" {
+	local fixture
+	fixture="$(write_fixture earlysingleton)"
 	run "$VERIFY_SH" "$fixture"
 	[[ "$status" -eq 1 ]]
 	[[ "$output" == *'MISSING'* ]]

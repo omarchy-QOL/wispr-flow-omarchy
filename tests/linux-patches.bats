@@ -10,7 +10,8 @@
 #                                          plus the native Shortcuts route
 #   * linux-omarchy-status.js            -> horizontal draggable Flow bar
 #                                          with an external visibility route
-#
+#   * linux-early-singleton.sh           -> take the single-instance lock before init
+
 # The real bundle is the proprietary, gitignored app -- not available in CI -- so
 # each test drives a hermetic minified-JS FIXTURE carrying the exact anchor the
 # patch keys on. Every patch is asserted to: apply (marker + transformation),
@@ -213,7 +214,6 @@ JS
 	[[ "$status" -ne 0 ]]
 	! grep -q 'WISPR_LINUX_DEEPLINK' "$FIX"
 }
-
 @test "deeplink: bails when the cold-start guard is absent" {
 	cat > "$FIX" <<'JS'
 function L(x){}function B(x){return x}
@@ -266,4 +266,49 @@ write_status_guard_fixture() {
 	! grep -q 'WISPR_FLOW_KEYBINDING_LAUNCH' "$patch"
 	! grep -q 'WISPR_FLOW_COMPACT_STATUS' "$patch"
 	! grep -q 'compactStatus' "$patch"
+}
+
+# =============================================================================
+# linux-early-singleton.sh
+# =============================================================================
+
+@test "early-singleton: guard lands after the license banner, before the IIFE" {
+	cat > "$FIX" <<'JS'
+/*! For license information please see index.js.LICENSE.txt */
+!function(){console.log("app init")}()
+JS
+	run bash "$PATCH_DIR/linux-early-singleton.sh" "$FIX"
+	[[ "$status" -eq 0 ]]
+	# License banner stays line 1.
+	[[ "$(head -1 "$FIX")" == '/*! For license information please see index.js.LICENSE.txt */' ]]
+	# Guard is line 2 and keys on the real Electron API, not a minified name.
+	grep -qF 'WISPR_LINUX_EARLY_SINGLETON_V1' "$FIX"
+	grep -qF 'require("electron").app' "$FIX"
+	grep -qF 'requestSingleInstanceLock' "$FIX"
+	grep -qF 'process.exit(0)' "$FIX"
+	# Nothing but the banner precedes the guard.
+	[[ "$(grep -nF 'WISPR_LINUX_EARLY_SINGLETON_V1' "$FIX" | cut -d: -f1)" -eq 2 ]]
+	node_check "$FIX"
+}
+
+@test "early-singleton: guard at byte 0 when there is no banner" {
+	printf '!function(){console.log("app init")}()' > "$FIX"
+	run bash "$PATCH_DIR/linux-early-singleton.sh" "$FIX"
+	[[ "$status" -eq 0 ]]
+	[[ "$(grep -nF 'WISPR_LINUX_EARLY_SINGLETON_V1' "$FIX" | cut -d: -f1)" -eq 1 ]]
+	node_check "$FIX"
+}
+
+@test "early-singleton: idempotent on second run" {
+	printf '!function(){console.log("app init")}()' > "$FIX"
+	bash "$PATCH_DIR/linux-early-singleton.sh" "$FIX"
+	assert_idempotent "$PATCH_DIR/linux-early-singleton.sh" "$FIX"
+}
+
+@test "early-singleton: keeps a backup of the pre-patch bundle" {
+	printf '!function(){console.log("app init")}()' > "$FIX"
+	run bash "$PATCH_DIR/linux-early-singleton.sh" "$FIX"
+	[[ "$status" -eq 0 ]]
+	[[ -f "$FIX.earlysingleton.orig" ]]
+	cmp -s "$FIX.earlysingleton.orig" <(printf '!function(){console.log("app init")}()')
 }

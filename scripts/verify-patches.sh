@@ -54,6 +54,7 @@ MARKERS=(
   "omarchy status: V15 patch|F|__wisprFlowOmarchyV15"
   "omarchy status: visibility route|F|WISPR_FLOW_OMARCHY_BAR_VISIBILITY"
   "omarchy status: drag support|F|WISPR_FLOW_OMARCHY_BAR_DRAG"
+  "early-singleton: second instance exits before init|F|WISPR_LINUX_EARLY_SINGLETON_V1"
 )
 
 missing=0
